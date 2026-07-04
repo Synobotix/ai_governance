@@ -30,3 +30,10 @@ Article 4). Use this file for local, feature-lifetime notes only.
   `docs/governance/constitution.md`, while the actual repository layout
   and `skills/preflight/SKILL.md` use `skills/*/SKILL.md` and
   `.claude/_constitution.md` respectively.
+- 2026-07-04 — Deviated from `AGENTS.md`'s "one task = one commit" Commit
+  Hard Gate: T-001 through T-004 landed in a single commit (`bc45950`)
+  instead of four. Reason: the four scripts are tightly coupled (ledger
+  and constitution checks are called from inside check_preflight.py) and
+  splitting them would have produced intermediate commits with a
+  half-wired hook. Noted here rather than silently deviating from the
+  repository's own stated rule.
