@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Backstop enforcement independent of Claude Code's own hook config.
+# See .opencode/_constitution.md Article 6: this exists because a
+# PreToolUse hook that only lives in .claude/settings.json can be
+# disabled by editing that same file. This git hook is a second,
+# independent check that does not depend on Claude Code's config at all.
+set -eu
+repo_root="$(git rev-parse --show-toplevel)"
+python3 "$repo_root/scripts/governance/check_preflight.py" --mode pre-commit
+python3 "$repo_root/scripts/governance/ledger_verify.py"
+python3 "$repo_root/scripts/governance/verify_constitution.py"

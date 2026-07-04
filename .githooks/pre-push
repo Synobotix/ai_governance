@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# See .githooks/pre-commit and .opencode/_constitution.md Article 6.
+set -eu
+repo_root="$(git rev-parse --show-toplevel)"
+python3 "$repo_root/scripts/governance/check_preflight.py" --mode pre-push

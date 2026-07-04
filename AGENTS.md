@@ -1,9 +1,9 @@
 # AGENTS.md
 
 > Routing layer and project configuration for AI agents.
-> Detailed operating behavior lives in `.opencode/skills/*/SKILL.md` and is loaded on demand.
+> Detailed operating behavior lives in `skills/*/SKILL.md` and is loaded on demand.
 > `.opencode/_constitution.md` is the immutable source of truth.
-> `docs/governance/constitution.md` is the required human-readable mirror for initialized repositories.
+> `.claude/_constitution.md` is the required human-readable mirror for initialized repositories.
 > Project-specific overrides live in `AGENTS.override.md`.
 
 ## Precedence
@@ -182,7 +182,7 @@ Working copies per feature:
 Each initialized repository must contain:
 
 - `.opencode/_constitution.md` as immutable source of truth
-- `docs/governance/constitution.md` as human-readable mirror
+- `.claude/_constitution.md` as human-readable mirror
 
 If the mirror is missing, `$preflight` must BLOCK coding until it is generated from `.opencode/_constitution.md`.
 
