@@ -2,7 +2,12 @@
 
 # Current Task
 
-- [ ] T-004: Append ADR + governance_verdict to the ledger.
+- [ ] T-005: Decide with the maintainer whether/when to apply the T-003
+      handoff (`.claude/settings.json` `PostToolUse` + `.githooks/pre-commit`
+      addition, drafted in DECISIONS.bash-audit-log.md), resolve the
+      sensitive-content/git-tracking trade-off for
+      `.governance/audit/bash-commands.jsonl`, and decide whether/how to
+      merge `feature/bash-audit-log` into `main`.
 
 # Backlog
 
@@ -24,3 +29,8 @@
       `.githooks/pre-commit` addition drafted (not applied — Article 3) in
       DECISIONS.bash-audit-log.md's "Maintainer Handoff" section, written
       during initial scaffolding. | commit: 1e7cc9d
+
+- [x] T-004: Appended ADR (`2026-07-05T20:35:20Z-adr-0007`) and
+      governance_verdict (`2026-07-05T20:35:28Z-governance_verdict-0008`);
+      `ledger_verify.py --mode pre-commit` confirms 8 entries, chain intact.
+      | commit: ad4b1d8
