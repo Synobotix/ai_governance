@@ -2,12 +2,9 @@
 
 # Current Task
 
-- [ ] T-003: Update `docs/ai-management/controls.md` (Enforcement column,
-      downgrade A.9.4) and `risk-and-impact.md` (correct AI-R-002).
+- [ ] T-004: Add missing Doc trigger row to `AGENTS.md`.
 
 # Backlog
-
-- [ ] T-004: Add missing Doc trigger row to `AGENTS.md`.
 - [ ] T-005: Append ADR + governance_verdict entries via `ledger_append.py`.
 - [ ] T-006: Draft, for the maintainer to apply directly (Article 3/7 —
       `.githooks/**` and the constitution are not agent-editable): the Article 6
@@ -34,3 +31,14 @@
       caught by `--mode pre-commit`. Wiring the flag into `.githooks/*` is
       handed to the maintainer in T-006 (see DECISIONS log — `.githooks/**` is
       Article 3 protected, this session cannot edit it). | commit: c225ede
+
+- [x] T-003: Added an `Enforcement` column (Mechanical/Prose (advisory)/Human/
+      Mixed/n/a) to every row of `controls.md`'s Annex A table, derived from
+      what each row already cited (no new claims, only categorization).
+      Downgraded A.9.4 (Human oversight) from `Applicable` to `Partially
+      applicable` and corrected its Implementation text. Corrected A.2.1 to
+      stop citing `.claude/_constitution.md` as canonical without qualifying
+      it as the mirror. Rewrote AI-R-002 in `risk-and-impact.md`: Likelihood
+      Low -> Medium-High, names the Bash-bypass / `--no-verify` /
+      passwordless-sudo gaps as open and unmitigated instead of citing the
+      `governance` skill's prose as a control. | commit: d21604f
