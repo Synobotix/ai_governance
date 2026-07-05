@@ -115,7 +115,13 @@ No cross-branch fixes. No cherry-picks without explicit `$architect` approval.
 After a branch is merged:
 - Remove the worktree: `git worktree remove ../wt-<slug>`
 - Delete the branch if no longer needed: `git branch -d feature/<slug>`
-- Archive `STATE.<slug>.md`, `TODO.<slug>.md`, `DECISIONS.<slug>.md` if audit trail is required.
+- Archive `STATE.<slug>.md`, `TODO.<slug>.md`, `DECISIONS.<slug>.md`:
+  `python3 scripts/governance/archive_feature.py --slug <slug>`, then commit
+  the result. This moves the three files into `archive/<slug>/` and appends
+  a summary line to `archive/index.jsonl` — do this for every merged
+  feature, not only "if audit trail is required": these files accumulate at
+  the repo root indefinitely otherwise (confirmed in practice at 15 files
+  after 5 features in one session — see `specs/feature-archival.md`).
 
 ---
 
