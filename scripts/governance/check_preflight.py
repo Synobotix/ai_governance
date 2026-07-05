@@ -79,10 +79,62 @@ def target_in_repo(root, target_file):
     return True
 
 
-def check_branch_worktree(root):
+def is_maintainer_only_path(rel_path: str) -> bool:
+    """Exactly Article 3's protected-paths set, expressed once and reused:
+    .opencode/_constitution.md, .claude/_constitution.md, .claude/settings.json,
+    and anything under .githooks/ or .governance/ -- the paths only the human
+    maintainer may edit directly. Used to grant a narrow main-commit
+    exception, never to grant an agent write access (see
+    is_maintainer_only_main_commit)."""
+    if rel_path in (
+        ".opencode/_constitution.md",
+        ".claude/_constitution.md",
+        ".claude/settings.json",
+    ):
+        return True
+    return rel_path.startswith(".githooks/") or rel_path.startswith(".governance/")
+
+
+def changed_files_for_mode(root, mode):
+    """Files touched by the commit/push under evaluation. Returns None (not
+    an empty list) if the signal can't be determined -- callers must never
+    treat None as "no files changed"."""
+    if mode == "pre-commit":
+        cmd = ["git", "diff", "--cached", "--name-only"]
+    elif mode == "pre-push":
+        cmd = ["git", "diff", "--name-only", "@{upstream}...HEAD"]
+    else:
+        return None
+    r = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    return [f for f in r.stdout.splitlines() if f.strip()]
+
+
+def is_maintainer_only_main_commit(root, mode):
+    """True only if every changed file for this exact commit/push is one of
+    Article 3's maintainer-only paths. Empty or undetermined -> False; never
+    grant the exception on ambiguity. Callers must additionally restrict this
+    to mode in (pre-commit, pre-push) -- it must never apply to
+    claude-pretool/claude-posttool, so a Claude Code session's own tool
+    calls stay fully blocked on main regardless of what's staged (see
+    DECISIONS.governance-hardening-v3.md for the full threat-model note)."""
+    files = changed_files_for_mode(root, mode)
+    if not files:
+        return False
+    return all(is_maintainer_only_path(f) for f in files)
+
+
+def check_branch_worktree(root, mode=None):
     errors = []
     branch = lib.current_branch(root)
     if branch in FORBIDDEN_BRANCHES:
+        if (
+            mode in ("pre-commit", "pre-push")
+            and branch == "main"
+            and is_maintainer_only_main_commit(root, mode)
+        ):
+            return errors, None  # narrow exception: verified maintainer-only-path commit
         errors.append(
             f"branch is '{branch}' — implementation forbidden on "
             "main/master/develop/trunk -> $worktree"
@@ -210,7 +262,7 @@ def check_state_todo_decisions(root, slug, target_file=None):
     return errors
 
 
-def run_checks(root, target_file=None):
+def run_checks(root, target_file=None, mode=None):
     errors = []
     errors += check_protected_path(root, target_file)
 
@@ -222,12 +274,22 @@ def run_checks(root, target_file=None):
         # what's actually being written (see DECISIONS.governance-hardening-v2.md).
         return errors
 
-    branch_errors, slug = check_branch_worktree(root)
+    maintainer_main_commit = (
+        mode in ("pre-commit", "pre-push")
+        and lib.current_branch(root) == "main"
+        and is_maintainer_only_main_commit(root, mode)
+    )
+
+    branch_errors, slug = check_branch_worktree(root, mode)
     errors += branch_errors
     errors += check_agents_md(root)
     errors += check_constitution(root)
     errors += check_specs(root)
-    errors += check_immutable_templates(root)  # allow_diff_for wired in T-002
+    allow_diff_for = (
+        frozenset(t for t in IMMUTABLE_TEMPLATES if is_maintainer_only_path(t))
+        if maintainer_main_commit else frozenset()
+    )
+    errors += check_immutable_templates(root, allow_diff_for=allow_diff_for)
     errors += check_state_todo_decisions(root, slug, target_file)
     return errors
 
@@ -251,7 +313,7 @@ def main():
         except (json.JSONDecodeError, ValueError):
             target_file = None
 
-    errors = run_checks(root, target_file)
+    errors = run_checks(root, target_file, mode=args.mode)
     status = "PASS" if not errors else "BLOCKED"
 
     if args.json:

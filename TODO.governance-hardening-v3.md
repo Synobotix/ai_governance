@@ -2,15 +2,11 @@
 
 # Current Task
 
-- [ ] T-002: Add the main-commit carve-out (`is_maintainer_only_path`,
-      `changed_files_for_mode`, `is_maintainer_only_main_commit`) to
-      `check_preflight.py`, wired into both `check_branch_worktree` and
-      `check_immutable_templates`.
+- [ ] T-004: Draft `.githooks/pre-merge-commit` for the maintainer (Article 3
+      protected path — not applied by this session).
 
 # Backlog
 
-- [ ] T-004: Draft `.githooks/pre-merge-commit` for the maintainer (Article 3
-      protected path — not applied by this session).
 - [ ] T-005: Append ADR + governance_verdict to the ledger.
 
 # Done
@@ -29,3 +25,14 @@
       `.opencode/_constitution.md` on this feature branch is now caught
       (bonus: also caught independently by the existing mirror-drift check).
       The manifest file is no longer read anywhere. | commit: 5f085b6
+
+- [x] T-002: Added `is_maintainer_only_path` (exactly Article 3's protected
+      set), `changed_files_for_mode`, and `is_maintainer_only_main_commit`;
+      wired into `check_branch_worktree` (branch exception) and
+      `check_immutable_templates`'s `allow_diff_for` (via `run_checks`).
+      Manually verified on the primary checkout (main): staging both
+      constitution files together now PASSes without `--no-verify`; staging
+      constitution + an unrelated file still BLOCKs; the identical staged
+      state via `--mode claude-pretool` still BLOCKs (carve-out confirmed
+      scoped to git hooks only, never to a Claude Code session's own tool
+      calls). | commit: fa143b5
