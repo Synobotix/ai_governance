@@ -2,18 +2,18 @@
 
 # Current Task
 
-- [ ] T-002: Git-anchor `ledger_verify.py` (HEAD for pre-commit, @{upstream} for
-      pre-push); update `.githooks/pre-push` to call `ledger_verify.py` and
-      `verify_constitution.py`.
+- [ ] T-003: Update `docs/ai-management/controls.md` (Enforcement column,
+      downgrade A.9.4) and `risk-and-impact.md` (correct AI-R-002).
 
 # Backlog
 
-- [ ] T-003: Update `docs/ai-management/controls.md` (Enforcement column,
-      downgrade A.9.4) and `risk-and-impact.md` (correct AI-R-002).
 - [ ] T-004: Add missing Doc trigger row to `AGENTS.md`.
 - [ ] T-005: Append ADR + governance_verdict entries via `ledger_append.py`.
-- [ ] T-006: Draft Article 6 Bash-bypass disclosure text for the maintainer
-      (not applied — constitution is not agent-editable per Article 7).
+- [ ] T-006: Draft, for the maintainer to apply directly (Article 3/7 —
+      `.githooks/**` and the constitution are not agent-editable): the Article 6
+      Bash-bypass disclosure text, plus the two one-line `.githooks/pre-commit`
+      / `.githooks/pre-push` diffs to wire in `ledger_verify.py`'s new `--mode`
+      flag (self-corrected out of T-002's original scope — see DECISIONS log).
 
 # Done
 
@@ -25,3 +25,12 @@
       scenarios (out-of-repo pass, in-repo unchanged block, ambiguous-target
       fail-closed, self-creation pass, missing-file-not-being-written still
       blocks). | commit: 691304d
+
+- [x] T-002: Added git-anchored verification to `ledger_verify.py` (new
+      `--mode {pre-commit,pre-push}` flag; HEAD anchor for pre-commit,
+      `@{upstream}` anchor for pre-push, fail-closed with no upstream). Manually
+      verified: a simulated truncate-and-rebuild attack (2 entries -> 1,
+      internally self-consistent) passes the old chain-only check but is
+      caught by `--mode pre-commit`. Wiring the flag into `.githooks/*` is
+      handed to the maintainer in T-006 (see DECISIONS log — `.githooks/**` is
+      Article 3 protected, this session cannot edit it). | commit: c225ede

@@ -8,6 +8,21 @@ Article 4). Use this file for local, feature-lifetime notes only.
 
 ## Log
 
+- 2026-07-05 — Self-correction mid-T-002: the original plan listed
+  `.githooks/pre-push` and `.githooks/pre-commit` in STATE's Allowed areas so
+  this feature could wire the new `ledger_verify.py --mode` flag into both
+  hooks. The `PreToolUse` hook itself blocked the very first attempt: `.githooks/`
+  is an Article 3 protected path, and Article 3 is explicit that no agent may
+  edit it "under any circumstance, for any reason, including to fix a bug in
+  them." This was a planning error, not a system failure — treating
+  `.githooks/*` differently from `.opencode/_constitution.md` was inconsistent
+  with Article 7's already-established pattern (T-006 already correctly
+  planned to draft-not-apply constitution text; the same rule applies to hook
+  files and should have been applied to them from the start). Corrected: the
+  `ledger_verify.py` code change ships in this feature; the two one-line hook
+  diffs that wire it in are drafted and handed to the maintainer alongside
+  T-006's Article 6 text, not applied by this session.
+
 - 2026-07-05 — Origin: a `/octo:brainstorm` session audited the governance-
   bootstrap feature for blind spots, using three independent LLM passes (Codex,
   OpenCode via headless CLI, Claude self + fork) plus direct source verification

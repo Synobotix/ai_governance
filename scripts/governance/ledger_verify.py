@@ -4,7 +4,15 @@
 Exits non-zero if any entry was altered, reordered, or removed after
 being written. See .opencode/_constitution.md Article 4 and
 specs/governance-mvp.md.
+
+The hash chain alone only proves internal self-consistency: a ledger
+truncated to zero entries and rebuilt from scratch is a perfectly valid
+chain. --mode adds a git-history anchor so truncation/rewrite of
+previously-committed entries is caught too (see
+specs/governance-hardening-v2.md).
 """
+import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,7 +35,60 @@ def verify(entries):
     return None
 
 
+def _git_show(root, ref, rel_path):
+    """Content of rel_path at ref, or None if the ref or path doesn't exist."""
+    r = subprocess.run(
+        ["git", "show", f"{ref}:{rel_path}"],
+        cwd=root, capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        return None
+    return r.stdout
+
+
+def _has_upstream(root):
+    r = subprocess.run(
+        ["git", "rev-parse", "--symbolic-full-name", "@{upstream}"],
+        cwd=root, capture_output=True, text=True,
+    )
+    return r.returncode == 0
+
+
+def verify_against_git(root, ledger_path, ref):
+    """Require the working-tree ledger to be a strict append-only superset of
+    its content at `ref`. Returns None on success (including the bootstrap
+    case where the ledger didn't exist at `ref` yet), or an error string."""
+    anchor_text = _git_show(root, ref, str(LEDGER_PATH_REL))
+    if anchor_text is None:
+        return None  # nothing to anchor against yet -- bootstrapping
+    anchor_lines = [line for line in anchor_text.splitlines() if line.strip()]
+    current_text = ledger_path.read_text() if ledger_path.exists() else ""
+    current_lines = [line for line in current_text.splitlines() if line.strip()]
+    if len(current_lines) < len(anchor_lines):
+        return (
+            f"ledger shrank relative to {ref}: {len(anchor_lines)} -> "
+            f"{len(current_lines)} lines -- entries were removed after being committed"
+        )
+    for i, line in enumerate(anchor_lines):
+        if current_lines[i] != line:
+            return (
+                f"ledger line {i} diverges from its committed value at {ref} -- "
+                "history was rewritten, not appended to"
+            )
+    return None
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--mode", choices=["pre-commit", "pre-push"], default=None,
+        help="anchor verification against git history: HEAD for pre-commit, "
+             "@{upstream} for pre-push. Omit for chain-only verification "
+             "(no git-history anchor) -- preserves prior behavior for any "
+             "other caller.",
+    )
+    args = parser.parse_args()
+
     root = lib.repo_root()
     ledger_path = root / LEDGER_PATH_REL
 
@@ -42,6 +103,27 @@ def main():
         index, entry_id, reason = failure
         print(f"BLOCKED: entry {index} ({entry_id}): {reason}", file=sys.stderr)
         sys.exit(1)
+
+    if args.mode is not None:
+        if args.mode == "pre-push" and not _has_upstream(root):
+            # Fail closed, not open: without an upstream we cannot tell
+            # whether local-only commits already tampered with the ledger.
+            # Silently skipping here would recreate exactly the bypass this
+            # check exists to close.
+            print(
+                "BLOCKED: pre-push ledger check requires a configured upstream "
+                "to anchor against ('git rev-parse @{upstream}' failed) -- "
+                "cannot verify the ledger wasn't tampered with in local-only "
+                "commits. Configure a remote tracking branch, or this push "
+                "cannot be verified.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        ref = "@{upstream}" if args.mode == "pre-push" else "HEAD"
+        git_failure = verify_against_git(root, ledger_path, ref)
+        if git_failure is not None:
+            print(f"BLOCKED: {git_failure}", file=sys.stderr)
+            sys.exit(1)
 
     print(f"PASS: ledger verified, {len(entries)} entries, chain intact")
     sys.exit(0)

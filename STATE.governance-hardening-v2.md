@@ -61,7 +61,6 @@ shape unchanged), no deployed runtime affected.
 ## Allowed areas
 - `scripts/governance/check_preflight.py`
 - `scripts/governance/ledger_verify.py`
-- `.githooks/pre-push`
 - `docs/ai-management/controls.md`
 - `docs/ai-management/risk-and-impact.md`
 - `AGENTS.md` (Doc trigger table only)
@@ -75,7 +74,15 @@ shape unchanged), no deployed runtime affected.
 - `.opencode/_constitution.md`, `.claude/_constitution.md` (Article 7: human
   maintainer only, not agent-editable — T-006 drafts text, does not apply it)
 - `.claude/settings.json` (protected path; no change needed for this feature)
-- `.githooks/pre-commit` (not in scope — already at parity; only `pre-push` lags)
+- `.githooks/**` — Article 3 protected path, "no agent session may create,
+  edit, or delete... under any circumstance, for any reason, including to
+  fix a bug in them." Self-corrected mid-implementation: the original plan
+  put `.githooks/pre-push` and `.githooks/pre-commit` in Allowed areas,
+  which was wrong the moment it was checked against Article 3 (the hook
+  itself confirmed this — see DECISIONS log). The two one-line diffs needed
+  (`ledger_verify.py --mode pre-commit` / `--mode pre-push` +
+  `verify_constitution.py`) are drafted in T-006's handoff for the
+  maintainer to apply directly, same as the constitution text.
 - `.governance/**` except via `ledger_append.py`
 - `.claude/rules/*.md` (explicitly out of scope per the brainstorm session that
   produced this feature — separate planned review)
