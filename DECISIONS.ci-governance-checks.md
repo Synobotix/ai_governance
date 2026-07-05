@@ -20,6 +20,15 @@ Article 4). Use this file for local, feature-lifetime notes only.
   feature after this note use `--no-gpg-sign` with explicit authorization,
   per the standing rule to never bypass signing without being asked.
 
+- 2026-07-05 — Verified `.github/workflows/governance.yml` parses as valid
+  YAML via PyYAML. Noted, not fixed: PyYAML decodes the unquoted `on:` key
+  as boolean `True` (a well-known YAML 1.1 quirk) rather than the string
+  `"on"`. This is benign for GitHub Actions specifically — every real-world
+  workflow file uses this exact unquoted syntax, and GitHub's own workflow
+  parser handles it correctly as the trigger key. Not changed to `"on":`
+  (quoted) since that would be non-standard relative to every published
+  GitHub Actions example.
+
 - 2026-07-05 — Origin: the user asked to wire CI as one of the concrete
   steps toward closing the guardian problem (Article 6), after two rounds
   of `/octo:brainstorm` hardening passes on the local mechanical layer.
