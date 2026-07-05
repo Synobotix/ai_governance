@@ -2,7 +2,7 @@
 
 # Current Task
 
-- [ ] T-002: Update `skills/worktree/SKILL.md`'s Cleanup section.
+- [ ] T-003: Archive the 5 already-completed features from this session.
 
 # Backlog
 - [ ] T-003: Archive the 5 already-completed features from this session.
@@ -17,3 +17,8 @@
       (refused for the correct reason), nonexistent slug (refused), partial
       set (only STATE present, archived without crash). Test fixtures
       cleaned up, git status confirmed clean. | commit: 8ae53ce
+
+- [x] T-002: Updated `skills/worktree/SKILL.md`'s Cleanup section to name
+      `archive_feature.py` concretely and to say "every merged feature,"
+      not "if required" (the vague wording that let 15 files accumulate
+      unarchived). | commit: 01b6ca5
