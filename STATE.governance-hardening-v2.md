@@ -142,6 +142,13 @@ more precisely and adds new ones).
   `supersedes`/`prev_hash`/`entry_hash`) — git-anchoring is a verification-time
   check, not a stored-data change.
 
+## Status (2026-07-05)
+T-001 through T-006 complete (5 commits: 691304d..bf7c14a on
+feature/governance-hardening-v2, ADR + governance_verdict appended to the
+ledger). Remaining: T-008, a human decision on applying the T-006 handoff
+package and merging this branch — see
+DECISIONS.governance-hardening-v2.md and TODO.governance-hardening-v2.md.
+
 ## Drift / escalation
 If implementing T-002 reveals that git-anchored verification produces false
 positives in a legitimate workflow (e.g. squash-merges that the maintainer

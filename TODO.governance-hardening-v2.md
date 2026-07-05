@@ -2,11 +2,12 @@
 
 # Current Task
 
-- [ ] T-006: Draft, for the maintainer to apply directly (Article 3/7 —
-      `.githooks/**` and the constitution are not agent-editable): the Article 6
-      Bash-bypass disclosure text, plus the two one-line `.githooks/pre-commit`
-      / `.githooks/pre-push` diffs to wire in `ledger_verify.py`'s new `--mode`
-      flag (self-corrected out of T-002's original scope — see DECISIONS log).
+- [ ] T-008: Decide with the maintainer whether to apply the T-006 handoff
+      package (Article 6 addition + two `.githooks/*` diffs — see
+      DECISIONS.governance-hardening-v2.md "Maintainer Handoff Package"),
+      whether to configure a remote/upstream before applying the pre-push
+      diff (it fails closed with none configured), and whether to merge
+      `feature/governance-hardening-v2` into `main`.
 
 # Done
 
@@ -51,3 +52,11 @@
       passed `--supersedes` against ADR-0001 — logged as an uncorrectable
       (append-only) metadata error in DECISIONS, does not affect chain
       integrity. | commit: cfec758
+
+- [x] T-006: Drafted the Article 6 disclosure-text addition and the two
+      `.githooks/pre-commit` / `.githooks/pre-push` diffs in
+      DECISIONS.governance-hardening-v2.md's "Maintainer Handoff Package" —
+      not applied (Article 3/7: this session cannot edit `.githooks/**` or
+      the constitution). Flagged the operational consequence: applying the
+      pre-push diff as-is will fail-close every `git push` in this sandbox
+      since no remote/upstream is configured. | commit: 349c2d0

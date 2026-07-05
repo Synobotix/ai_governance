@@ -6,6 +6,62 @@ decisions — those belong in the ADR-backed decision ledger
 (`.governance/ledger/decisions.jsonl`, see `.opencode/_constitution.md`
 Article 4). Use this file for local, feature-lifetime notes only.
 
+## Maintainer Handoff Package (T-006)
+
+Three changes this session cannot apply itself (Article 3 protects
+`.githooks/**`; Article 7 reserves the constitution for the human maintainer
+editing it directly, not through an agent's Write/Edit tool). All three are
+small, reviewed, and ready to apply as-is.
+
+### 1. `.opencode/_constitution.md` — addition to Article 6
+
+Append this paragraph to the end of Article 6 (after "...it is out of scope
+for an agent to perform on its own."), then copy the whole file byte-for-byte
+to `.claude/_constitution.md` and run
+`python3 scripts/governance/verify_constitution.py` to confirm the mirror:
+
+> Additionally, the `PreToolUse` hook in `.claude/settings.json` only matches
+> the `Write`, `Edit`, and `MultiEdit` tools. It catches accidental protected-
+> path writes through those tools; it does not, and cannot without unreliable
+> heuristics, catch writes issued through `Bash` or any other tool capable of
+> file I/O (`sed -i`, `python3 -c "open(...).write(...)"`, heredocs, `mv`, a
+> symlink created in an earlier call). A 2026-07-05 review considered adding
+> `Bash` to the hook matcher with command-string pattern matching, and
+> rejected it: any check that classifies "does this shell command write to a
+> protected path" by matching text is defeated by relative paths, runtime-
+> constructed strings, base64, or multi-stage pipelines — evasions available
+> by accident of coding style, not just to a deliberately adversarial agent.
+> Shipping a beatable check would trade this Article's honest disclosure for
+> false confidence, which this constitution does not do. The only checks that
+> run independent of which tool was used are `.githooks/pre-commit` and
+> `pre-push`, at commit/push time — and those inherit every limitation already
+> named in this Article (same-user `sudo`, `git commit --no-verify`).
+
+### 2. `.githooks/pre-commit` — one-word addition
+
+```diff
+- python3 "$repo_root/scripts/governance/ledger_verify.py"
++ python3 "$repo_root/scripts/governance/ledger_verify.py" --mode pre-commit
+```
+
+### 3. `.githooks/pre-push` — two new lines, for parity with pre-commit
+
+```diff
+ python3 "$repo_root/scripts/governance/check_preflight.py" --mode pre-push
++python3 "$repo_root/scripts/governance/ledger_verify.py" --mode pre-push
++python3 "$repo_root/scripts/governance/verify_constitution.py"
+```
+
+**Operational consequence to know before applying #3**: `ledger_verify.py
+--mode pre-push` fails closed (blocks the push) if no upstream/remote-tracking
+branch is configured, by design (see `specs/governance-hardening-v2.md` —
+silently skipping the check when there's no upstream to compare against would
+recreate the exact bypass this feature closes). This sandbox currently has no
+remote configured at all (`git remote -v` is empty), so applying this diff as-
+is will make every `git push` fail until a remote and upstream tracking branch
+exist. Decide whether that's the desired behavior before applying #3, or apply
+#2 alone for now and revisit #3 once a remote exists.
+
 ## Log
 
 - 2026-07-05 — Ledger entry error, left uncorrected in place (append-only,
