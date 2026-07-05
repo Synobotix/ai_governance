@@ -2,12 +2,9 @@
 
 # Current Task
 
-- [ ] T-004: Draft `.githooks/pre-merge-commit` for the maintainer (Article 3
-      protected path — not applied by this session).
+- [ ] T-005: Append ADR + governance_verdict to the ledger.
 
 # Backlog
-
-- [ ] T-005: Append ADR + governance_verdict to the ledger.
 
 # Done
 
@@ -36,3 +33,9 @@
       state via `--mode claude-pretool` still BLOCKs (carve-out confirmed
       scoped to git hooks only, never to a Claude Code session's own tool
       calls). | commit: fa143b5
+
+- [x] T-004: `.githooks/pre-merge-commit` drafted (not applied — Article 3
+      protected path) in DECISIONS.governance-hardening-v3.md's "Maintainer
+      Handoff" section, written during initial scaffolding. Permits merges
+      to `main` without gating on branch identity, while still running
+      `ledger_verify.py` and `verify_constitution.py`. | commit: 043f72a
