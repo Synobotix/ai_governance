@@ -1,0 +1,37 @@
+name: governance
+
+# Independently re-verifies the decision ledger, the constitution mirror,
+# and the Bash-audit log's integrity on a runner the Claude Code agent
+# session does not control -- see .opencode/_constitution.md Article 6 and
+# specs/ci-governance-checks.md. This does NOT run check_preflight.py's
+# --mode ci: its branch/worktree checks assume a local dedicated worktree,
+# which no CI checkout ever is (see DECISIONS.ci-governance-checks.md).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify constitution mirror
+        run: python3 scripts/governance/verify_constitution.py
+
+      - name: Verify decision ledger (chain-only)
+        run: python3 scripts/governance/ledger_verify.py
+
+      - name: Verify Bash audit log (chain-only)
+        run: python3 scripts/governance/audit_verify.py
+
+      - name: Anchor decision ledger against PR base
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}" --depth=1
+          python3 scripts/governance/ledger_verify.py --ref "origin/${{ github.base_ref }}"
