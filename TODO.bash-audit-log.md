@@ -2,12 +2,12 @@
 
 # Current Task
 
-- [ ] T-002: Implement `audit_verify.py` (chain-only tamper detection).
-
-# Backlog
 - [ ] T-003: Draft the `.claude/settings.json` `PostToolUse` addition and
       `.githooks/pre-commit` addition for the maintainer (Article 3
       protected paths — not applied by this session).
+
+# Backlog
+
 - [ ] T-004: Append ADR + governance_verdict to the ledger.
 
 # Done
@@ -19,3 +19,7 @@
       bug found by my own tests mid-implementation: malformed/empty input
       was appending null entries before the `payload is None` guard was
       added. | commit: a91933b
+
+- [x] T-002: Implemented `audit_verify.py`. Manually verified: no file
+      (PASS), intact 3-entry chain (PASS), single-character tamper to the
+      middle entry (BLOCKED at the correct index). | commit: b46f64c
