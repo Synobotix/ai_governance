@@ -60,6 +60,24 @@ def check_protected_path(root, target_file):
     return []
 
 
+def target_in_repo(root, target_file):
+    """True if target_file resolves inside root, False if confirmed to
+    resolve outside it, None if target_file is missing/unresolvable
+    (ambiguous -- callers must treat this as in-repo / fail-closed, not as
+    a pass)."""
+    if not target_file:
+        return None
+    try:
+        resolved = Path(target_file).resolve()
+    except OSError:
+        return None
+    try:
+        resolved.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
 def check_branch_worktree(root):
     errors = []
     branch = lib.current_branch(root)
@@ -136,7 +154,7 @@ def check_immutable_templates(root):
     return errors
 
 
-def check_state_todo_decisions(root, slug):
+def check_state_todo_decisions(root, slug, target_file=None):
     errors = []
     if slug is None:
         return errors  # branch check already failed; don't cascade confusing errors
@@ -144,12 +162,26 @@ def check_state_todo_decisions(root, slug):
     todo = root / f"TODO.{slug}.md"
     decisions = root / f"DECISIONS.{slug}.md"
 
-    if not state.exists():
+    target_resolved = None
+    if target_file:
+        try:
+            target_resolved = Path(target_file).resolve()
+        except OSError:
+            target_resolved = None
+
+    def being_created(path):
+        # The Write/Edit call under evaluation IS the one creating this exact
+        # file -- that's the unblocking action, not a violation. Without this,
+        # a brand new feature can never create its own STATE/TODO/DECISIONS
+        # via Write/Edit/MultiEdit at all (chicken-and-egg).
+        return target_resolved is not None and not path.exists() and target_resolved == path.resolve()
+
+    if not state.exists() and not being_created(state):
         errors.append(f"STATE.{slug}.md missing -> $planner")
 
-    if not todo.exists():
+    if not todo.exists() and not being_created(todo):
         errors.append(f"TODO.{slug}.md missing -> initialize from .opencode/_TODO.md")
-    else:
+    elif todo.exists():
         parts = todo.read_text().split("# Current Task", 1)
         if len(parts) < 2:
             errors.append(f"TODO.{slug}.md has no '# Current Task' section")
@@ -162,7 +194,7 @@ def check_state_todo_decisions(root, slug):
                     "exactly 1 -> fix TODO before coding"
                 )
 
-    if not decisions.exists():
+    if not decisions.exists() and not being_created(decisions):
         errors.append(f"DECISIONS.{slug}.md missing -> initialize from .opencode/_DECISIONS.md")
 
     return errors
@@ -171,13 +203,22 @@ def check_state_todo_decisions(root, slug):
 def run_checks(root, target_file=None):
     errors = []
     errors += check_protected_path(root, target_file)
+
+    if target_in_repo(root, target_file) is False:
+        # Confirmed outside this repository entirely -- none of the
+        # repo-scoped governance checks below are this write's concern.
+        # Without this, any Write/Edit/MultiEdit call anywhere on disk is
+        # gated on this repo's own branch/STATE compliance, regardless of
+        # what's actually being written (see DECISIONS.governance-hardening-v2.md).
+        return errors
+
     branch_errors, slug = check_branch_worktree(root)
     errors += branch_errors
     errors += check_agents_md(root)
     errors += check_constitution(root)
     errors += check_specs(root)
     errors += check_immutable_templates(root)
-    errors += check_state_todo_decisions(root, slug)
+    errors += check_state_todo_decisions(root, slug, target_file)
     return errors
 
 

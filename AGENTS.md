@@ -242,6 +242,19 @@ A required gate must be explicitly satisfied before `$preflight` may PASS.
 
 `$doc` is required whenever behavior, configuration, API, CLI, architecture, or user-visible/operator-visible operation changes.
 
+`$doc` is also required whenever a new artifact is added (a script, a mechanical
+check, a hook, a ledger, any enforcement mechanism) that a **separate,
+pre-existing document** makes claims about — even if the new artifact's own
+behavior needs no documentation of its own. This is a distinct trigger from the
+one above: the above covers the changing system describing itself; this one
+covers an unrelated, already-written document becoming wrong because something
+else changed near it. (Added 2026-07-05 after `docs/ai-management/` — written
+before `scripts/governance/*` existed — drifted from the mechanical layer
+without any Doc trigger catching it; the STATE that shipped the mechanical
+layer reasoned "no user/operator-visible behavior changes outside this
+repository," which was true under the old trigger wording and still missed the
+drift. See `specs/governance-hardening-v2.md`.)
+
 ### Release Rule
 
 `$release` is the final readiness check for merge/release-sensitive flows.

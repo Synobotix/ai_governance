@@ -2,7 +2,7 @@
 
 | Version | Date       | Author | Status |
 |---------|------------|--------|--------|
-| 0.2     | 2026-07-04 | TBD    | Draft  |
+| 0.3     | 2026-07-05 | TBD    | Draft  |
 
 **Clauses covered**: ISO 42001 §6.1.2 (risks) · §6.1.4 (impacts) · Annexes C and D
 
@@ -46,7 +46,7 @@ orchestrated LLM agents (`triage` → `planner` → `preflight` → `coder` → 
 | ID | Risk | Likelihood | Severity | Criticality | Treatment | Control(s) | Owner | Status |
 |---|---|---|---|---|---|---|---|---|
 | AI-R-001 | Hallucination / incorrect code generation not caught by the `coder` skill | Medium | High | High | Mitigate | `qa`, `review`, `preflight` gate | AI Development Team | Open |
-| AI-R-002 | Bypass of governance gates (`governance`/`adr` bypass) | Low | High | Medium | Mitigate | `governance` skill Blocking Conditions (ADR bypass, contract drift, missing migration/rollback, silently modified invariant) | AIMS Manager | Open |
+| AI-R-002 | Bypass of governance gates — both the judgment layer (`governance`/`adr` skills, prose-only) and the mechanical layer (`check_preflight.py`, the `PreToolUse` hook, `.githooks/*`) | Medium–High | High | High | Mitigate (partial) | Mechanical, where it exists: `check_preflight.py` via the Claude `PreToolUse` hook (covers `Write`/`Edit`/`MultiEdit` only) + `.githooks/pre-commit`/`pre-push` (run independent of Claude Code's own config, per `.opencode/_constitution.md` Article 6). **Not closed** by any of this: writes routed through the `Bash` tool skip both layers entirely, including disabling the hook itself; `git commit --no-verify` skips `pre-commit` with no trace; this repo's agent runs as the same Unix user as the maintainer with passwordless `sudo`, so OS permissions enforce nothing (Article 6, disclosed, not mitigated). The `governance` skill's "Blocking Conditions" are prose judgment applied by an LLM, not an independent control — citing them as a mitigation for this risk was the previous version's error. | AIMS Manager | Open, residual |
 | AI-R-003 | Silent scope/contract drift during implementation | Medium | Medium | Medium | Mitigate | `planner` (frozen STATE.<slug>.md contract), `review` (atomicity and scope check) | AI System Owner | Open |
 | AI-R-004 | Qualified security decision made by an LLM skill without final human review | Low | High | Medium | Mitigate | `security`, `architect-security`, mandatory human gate before merge (`release`) | Compliance Officer | Open |
 | AI-R-005 | Dependency on a single model provider (Anthropic/Claude), undetected unavailability or behavior change | Medium | High | High | Mitigate | See [supplier-management.md](supplier-management.md) | AIMS Manager | Open |
