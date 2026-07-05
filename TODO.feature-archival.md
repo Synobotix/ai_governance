@@ -2,7 +2,7 @@
 
 # Current Task
 
-- [ ] T-003: Archive the 5 already-completed features from this session.
+- [ ] T-004: Append ADR + governance_verdict to the ledger.
 
 # Backlog
 - [ ] T-003: Archive the 5 already-completed features from this session.
@@ -22,3 +22,10 @@
       `archive_feature.py` concretely and to say "every merged feature,"
       not "if required" (the vague wording that let 15 files accumulate
       unarchived). | commit: 01b6ca5
+
+- [x] T-003: Archived the 5 already-completed features (governance-bootstrap,
+      governance-hardening-v2, governance-hardening-v3, bash-audit-log,
+      ci-governance-checks) into `archive/<slug>/`, with 5 summary lines in
+      `archive/index.jsonl`. Root confirmed to have zero `STATE.*.md`/
+      `TODO.*.md`/`DECISIONS.*.md` files left besides this feature's own
+      (15 -> 3, i.e. 0 for completed features). | commit: 6b1916f
