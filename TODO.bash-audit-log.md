@@ -2,13 +2,9 @@
 
 # Current Task
 
-- [ ] T-003: Draft the `.claude/settings.json` `PostToolUse` addition and
-      `.githooks/pre-commit` addition for the maintainer (Article 3
-      protected paths — not applied by this session).
+- [ ] T-004: Append ADR + governance_verdict to the ledger.
 
 # Backlog
-
-- [ ] T-004: Append ADR + governance_verdict to the ledger.
 
 # Done
 
@@ -23,3 +19,8 @@
 - [x] T-002: Implemented `audit_verify.py`. Manually verified: no file
       (PASS), intact 3-entry chain (PASS), single-character tamper to the
       middle entry (BLOCKED at the correct index). | commit: b46f64c
+
+- [x] T-003: `.claude/settings.json` `PostToolUse` addition and
+      `.githooks/pre-commit` addition drafted (not applied — Article 3) in
+      DECISIONS.bash-audit-log.md's "Maintainer Handoff" section, written
+      during initial scaffolding. | commit: 1e7cc9d
