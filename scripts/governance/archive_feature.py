@@ -2,9 +2,11 @@
 """Archive a completed feature's STATE/TODO/DECISIONS files.
 
 Moves STATE.<slug>.md, TODO.<slug>.md, DECISIONS.<slug>.md from the repo
-root into archive/<slug>/{STATE,TODO,DECISIONS}.md, and appends a
-best-effort summary line to archive/index.jsonl. See
-specs/feature-archival.md.
+root into .archive/<slug>/{STATE,TODO,DECISIONS}.md, and appends a
+best-effort summary line to .archive/index.jsonl. See
+specs/feature-archival.md. Hidden directory (dot-prefixed) for consistency
+with .governance/, .opencode/, .claude/ -- see
+DECISIONS.hidden-archive-dir.md.
 
 Does not touch git -- the caller stages and commits the result, same as
 every other governance script in this repo. Does not hash-chain the index
@@ -22,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lib  # noqa: E402
 
 FILES = ("STATE", "TODO", "DECISIONS")
+ARCHIVE_DIR_NAME = ".archive"
 
 
 def parse_sections(text):
@@ -83,11 +86,11 @@ def main():
         )
         sys.exit(1)
 
-    archive_dir = root / "archive" / slug
+    archive_dir = root / ARCHIVE_DIR_NAME / slug
     if archive_dir.exists():
         print(
-            f"BLOCKED: archive/{slug}/ already exists -- refusing to "
-            "overwrite a previous archival",
+            f"BLOCKED: {ARCHIVE_DIR_NAME}/{slug}/ already exists -- refusing "
+            "to overwrite a previous archival",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -98,20 +101,20 @@ def main():
     for name, p in existing.items():
         p.rename(archive_dir / f"{name}.md")
 
-    index_path = root / "archive" / "index.jsonl"
+    index_path = root / ARCHIVE_DIR_NAME / "index.jsonl"
     entry = {
         "slug": slug,
         "archived_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "feature_type": summary["feature_type"],
         "change_level": summary["change_level"],
         "mission": summary["mission"],
-        "path": f"archive/{slug}/",
+        "path": f"{ARCHIVE_DIR_NAME}/{slug}/",
     }
     with index_path.open("a") as f:
         f.write(json.dumps(entry, sort_keys=True) + "\n")
 
     archived = ", ".join(sorted(existing.keys()))
-    print(f"Archived {archived} for '{slug}' -> archive/{slug}/")
+    print(f"Archived {archived} for '{slug}' -> {ARCHIVE_DIR_NAME}/{slug}/")
     print(json.dumps(entry, indent=2))
 
 
