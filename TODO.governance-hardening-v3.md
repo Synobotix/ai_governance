@@ -2,11 +2,20 @@
 
 # Current Task
 
-- [ ] T-005: Append ADR + governance_verdict to the ledger.
+- [ ] T-006: Decide with the maintainer whether to apply the T-004 handoff
+      (`.githooks/pre-merge-commit`, drafted in
+      DECISIONS.governance-hardening-v3.md) and whether/how to merge
+      `feature/governance-hardening-v3` into `main`.
 
 # Backlog
 
 # Done
+
+- [x] T-005: Appended ADR (`2026-07-05T20:01:57Z-adr-0005`) and
+      governance_verdict (`2026-07-05T20:02:06Z-governance_verdict-0006`);
+      `ledger_verify.py --mode pre-commit` confirms 6 entries, chain intact.
+      `--supersedes` correctly omitted this time (lesson learned from
+      hardening-v2's ADR-0003 metadata error). | commit: e39b945
 
 - [x] T-001: Fixed `ledger_verify.py`'s ledger-deletion bypass via
       `_resolve_ref_or_exit` refactor — the git-anchor ref is now checked
