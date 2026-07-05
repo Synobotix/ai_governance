@@ -105,6 +105,23 @@ Closing this gap requires action by the human maintainer outside of
 any Claude Code session; it is out of scope for an agent to perform
 on its own.
 
+Additionally, the `PreToolUse` hook in `.claude/settings.json` only matches
+  the `Write`, `Edit`, and `MultiEdit` tools. It catches accidental protected-
+  path writes through those tools; it does not, and cannot without unreliable
+  heuristics, catch writes issued through `Bash` or any other tool capable of
+  file I/O (`sed -i`, `python3 -c "open(...).write(...)"`, heredocs, `mv`, a
+  symlink created in an earlier call). A 2026-07-05 review considered adding
+  `Bash` to the hook matcher with command-string pattern matching, and
+  rejected it: any check that classifies "does this shell command write to a
+  protected path" by matching text is defeated by relative paths, runtime-
+  constructed strings, base64, or multi-stage pipelines -- evasions available
+  by accident of coding style, not just to a deliberately adversarial agent.
+  Shipping a beatable check would trade this Article's honest disclosure for
+  false confidence, which this constitution does not do. The only checks that
+  run independent of which tool was used are `.githooks/pre-commit` and
+  `pre-push`, at commit/push time -- and those inherit every limitation already
+  named in this Article (same-user `sudo`, `git commit --no-verify`).
+
 ## Article 7 — Amendment Rule
 
 This file is amended only by the human maintainer, editing it
