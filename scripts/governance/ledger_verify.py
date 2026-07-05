@@ -100,18 +100,28 @@ def _resolve_ref_or_exit(mode, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--mode", choices=["pre-commit", "pre-push"], default=None,
         help="anchor verification against git history: HEAD for pre-commit, "
              "@{upstream} for pre-push. Omit for chain-only verification "
              "(no git-history anchor) -- preserves prior behavior for any "
              "other caller.",
     )
+    group.add_argument(
+        "--ref", default=None,
+        help="anchor verification against this exact git ref, bypassing "
+             "--mode's HEAD/@{upstream} selection entirely -- for CI use, "
+             "where neither ambient ref reliably means the right thing "
+             "(HEAD in a fresh checkout trivially equals the working tree; "
+             "@{upstream} tracking isn't reliably configured on a checkout "
+             "of a specific ref/PR). Mutually exclusive with --mode.",
+    )
     args = parser.parse_args()
 
     root = lib.repo_root()
     ledger_path = root / LEDGER_PATH_REL
-    ref = _resolve_ref_or_exit(args.mode, root)
+    ref = args.ref if args.ref is not None else _resolve_ref_or_exit(args.mode, root)
 
     if not ledger_path.exists():
         if ref is not None:
