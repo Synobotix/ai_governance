@@ -2,10 +2,6 @@
 
 # Current Task
 
-- [ ] T-005: Append ADR + governance_verdict entries via `ledger_append.py`.
-
-# Backlog
-
 - [ ] T-006: Draft, for the maintainer to apply directly (Article 3/7 —
       `.githooks/**` and the constitution are not agent-editable): the Article 6
       Bash-bypass disclosure text, plus the two one-line `.githooks/pre-commit`
@@ -47,3 +43,11 @@
       Rule"): a new artifact that a separate, pre-existing document makes
       claims about now explicitly requires `$doc`, distinct from the existing
       trigger (the changing system's own visible behavior). | commit: d35d797
+
+- [x] T-005: Appended ADR (`2026-07-05T17:43:28Z-adr-0003`) and
+      governance_verdict (`2026-07-05T17:43:53Z-governance_verdict-0004`) to
+      the ledger via `ledger_append.py`; `ledger_verify.py --mode pre-commit`
+      confirms all 4 entries chain-intact. Note: the ADR entry incorrectly
+      passed `--supersedes` against ADR-0001 — logged as an uncorrectable
+      (append-only) metadata error in DECISIONS, does not affect chain
+      integrity. | commit: cfec758

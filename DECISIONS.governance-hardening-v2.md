@@ -8,6 +8,17 @@ Article 4). Use this file for local, feature-lifetime notes only.
 
 ## Log
 
+- 2026-07-05 — Ledger entry error, left uncorrected in place (append-only,
+  cannot edit per Article 4): the ADR appended for this feature
+  (`2026-07-05T17:43:28Z-adr-0003`) incorrectly passed
+  `--supersedes 2026-07-04T23:03:20Z-adr-0001`. This feature's decisions
+  extend ADR-0001's "policy is code, not prose" principle (by mechanizing
+  more of it) — they don't invalidate or replace it, which is what
+  `supersedes` should mean. No entry can retroactively fix this; noting it
+  here for anyone reading the ledger later, and treating `adr-0003`'s
+  `supersedes` field as incorrect metadata, not as a claim that ADR-0001 no
+  longer holds.
+
 - 2026-07-05 — Self-correction mid-T-002: the original plan listed
   `.githooks/pre-push` and `.githooks/pre-commit` in STATE's Allowed areas so
   this feature could wire the new `ledger_verify.py --mode` flag into both
