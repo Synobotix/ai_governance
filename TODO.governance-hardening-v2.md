@@ -2,10 +2,10 @@
 
 # Current Task
 
-- [ ] T-004: Add missing Doc trigger row to `AGENTS.md`.
+- [ ] T-005: Append ADR + governance_verdict entries via `ledger_append.py`.
 
 # Backlog
-- [ ] T-005: Append ADR + governance_verdict entries via `ledger_append.py`.
+
 - [ ] T-006: Draft, for the maintainer to apply directly (Article 3/7 —
       `.githooks/**` and the constitution are not agent-editable): the Article 6
       Bash-bypass disclosure text, plus the two one-line `.githooks/pre-commit`
@@ -42,3 +42,8 @@
       Low -> Medium-High, names the Bash-bypass / `--no-verify` /
       passwordless-sudo gaps as open and unmitigated instead of citing the
       `governance` skill's prose as a control. | commit: d21604f
+
+- [x] T-004: Added a new Doc trigger clause to `AGENTS.md` ("Documentation
+      Rule"): a new artifact that a separate, pre-existing document makes
+      claims about now explicitly requires `$doc`, distinct from the existing
+      trigger (the changing system's own visible behavior). | commit: d35d797
