@@ -9,3 +9,4 @@ repo_root="$(git rev-parse --show-toplevel)"
 python3 "$repo_root/scripts/governance/check_preflight.py" --mode pre-commit
 python3 "$repo_root/scripts/governance/ledger_verify.py" --mode pre-commit
 python3 "$repo_root/scripts/governance/verify_constitution.py"
+python3 "$repo_root/scripts/governance/audit_verify.py"
