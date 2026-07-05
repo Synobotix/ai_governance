@@ -2,11 +2,10 @@
 
 # Current Task
 
-- [ ] T-004: Append ADR + governance_verdict to the ledger.
+- [ ] T-005: Decide with the maintainer whether/how to merge
+      `feature/feature-archival` into `main`.
 
 # Backlog
-- [ ] T-003: Archive the 5 already-completed features from this session.
-- [ ] T-004: Append ADR + governance_verdict to the ledger.
 
 # Done
 
@@ -29,3 +28,7 @@
       `archive/index.jsonl`. Root confirmed to have zero `STATE.*.md`/
       `TODO.*.md`/`DECISIONS.*.md` files left besides this feature's own
       (15 -> 3, i.e. 0 for completed features). | commit: 6b1916f
+
+- [x] T-004: Appended ADR (`2026-07-05T21:52:40Z-adr-0011`) and
+      governance_verdict (`2026-07-05T21:52:47Z-governance_verdict-0012`);
+      `ledger_verify.py` confirms 12 entries, chain intact. | commit: 1987655
