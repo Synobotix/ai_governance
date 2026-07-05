@@ -78,6 +78,26 @@ def verify_against_git(root, ledger_path, ref):
     return None
 
 
+def _resolve_ref_or_exit(mode, root):
+    """Returns the git-anchor ref for `mode`, or None if no anchoring was
+    requested. Exits(1) if pre-push mode has no resolvable upstream --
+    fail closed, since silently skipping here would let local-only commits
+    (including a full deletion of the ledger) go unverified before push."""
+    if mode is None:
+        return None
+    if mode == "pre-push" and not _has_upstream(root):
+        print(
+            "BLOCKED: pre-push ledger check requires a configured upstream "
+            "to anchor against ('git rev-parse @{upstream}' failed) -- "
+            "cannot verify the ledger wasn't tampered with (including "
+            "deletion) in local-only commits. Configure a remote tracking "
+            "branch, or this push cannot be verified.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return "@{upstream}" if mode == "pre-push" else "HEAD"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -91,8 +111,24 @@ def main():
 
     root = lib.repo_root()
     ledger_path = root / LEDGER_PATH_REL
+    ref = _resolve_ref_or_exit(args.mode, root)
 
     if not ledger_path.exists():
+        if ref is not None:
+            # The anchor must be checked even when the file is absent --
+            # otherwise deleting the ledger entirely (rm decisions.jsonl)
+            # bypasses the git-anchor protection below by construction: a
+            # missing file was previously always treated as "never existed".
+            anchor_text = _git_show(root, ref, str(LEDGER_PATH_REL))
+            if anchor_text is not None and any(
+                line.strip() for line in anchor_text.splitlines()
+            ):
+                print(
+                    f"BLOCKED: ledger file is missing but existed at {ref} "
+                    "with entries -- it was deleted after being committed",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
         print("PASS: ledger does not exist yet (0 entries)")
         sys.exit(0)
 
@@ -104,22 +140,7 @@ def main():
         print(f"BLOCKED: entry {index} ({entry_id}): {reason}", file=sys.stderr)
         sys.exit(1)
 
-    if args.mode is not None:
-        if args.mode == "pre-push" and not _has_upstream(root):
-            # Fail closed, not open: without an upstream we cannot tell
-            # whether local-only commits already tampered with the ledger.
-            # Silently skipping here would recreate exactly the bypass this
-            # check exists to close.
-            print(
-                "BLOCKED: pre-push ledger check requires a configured upstream "
-                "to anchor against ('git rev-parse @{upstream}' failed) -- "
-                "cannot verify the ledger wasn't tampered with in local-only "
-                "commits. Configure a remote tracking branch, or this push "
-                "cannot be verified.",
-                file=sys.stderr,
-            )
-            sys.exit(1)
-        ref = "@{upstream}" if args.mode == "pre-push" else "HEAD"
+    if ref is not None:
         git_failure = verify_against_git(root, ledger_path, ref)
         if git_failure is not None:
             print(f"BLOCKED: {git_failure}", file=sys.stderr)
