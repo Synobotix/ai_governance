@@ -2,10 +2,13 @@
 
 # Current Task
 
-- [ ] T-003: Append ADR + governance_verdict to the ledger.
+- [ ] T-004: Once a remote exists, confirm the workflow actually runs on
+      GitHub Actions and reports the expected PASS/BLOCKED outcomes; decide
+      with the maintainer whether/how to merge
+      `feature/ci-governance-checks` into `main` now vs. after that
+      confirmation.
 
 # Backlog
-- [ ] T-003: Append ADR + governance_verdict to the ledger.
 
 # Done
 
@@ -20,3 +23,7 @@
       YAML-validated locally with PyYAML. Cannot be executed end-to-end (no
       remote configured in this sandbox) — disclosed in DECISIONS, not
       claimed as tested. | commit: affb7e6
+
+- [x] T-003: Appended ADR (`2026-07-05T21:09:29Z-adr-0009`) and
+      governance_verdict (`2026-07-05T21:09:40Z-governance_verdict-0010`);
+      `ledger_verify.py` confirms 10 entries, chain intact. | commit: ee548a9
