@@ -12,6 +12,7 @@ intentionally NOT implemented here -- see specs/governance-mvp.md and
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -135,22 +136,31 @@ def check_specs(root):
     return []
 
 
-def check_immutable_templates(root):
+def check_immutable_templates(root, allow_diff_for=frozenset()):
+    """Compares each immutable template's on-disk content against its last
+    committed content at HEAD, instead of a manually-maintained hash file --
+    the manifest required a manual recompute-and-paste after every legitimate
+    change, which proved error-prone in practice (see
+    DECISIONS.governance-hardening-v3.md). `allow_diff_for` skips paths that
+    are expected to legitimately differ for the commit under evaluation (see
+    is_maintainer_only_main_commit)."""
     errors = []
-    manifest_path = root / ".governance" / "compliance" / "template-manifest.json"
-    manifest = {}
-    if manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text())
     for rel in IMMUTABLE_TEMPLATES:
         p = root / rel
         if not p.exists():
             errors.append(f"immutable template missing: {rel} -> repository maintainer / artifacts setup")
             continue
-        recorded = manifest.get(rel)
-        if recorded is None:
-            continue  # no baseline recorded yet -- nothing to compare against
-        if recorded != lib.sha256_file(p):
-            errors.append(f"immutable template modified: {rel} -> repository maintainer / artifacts setup")
+        if rel in allow_diff_for:
+            continue
+        r = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=root, capture_output=True)
+        if r.returncode != 0:
+            continue  # not committed at HEAD yet -- nothing to compare against (bootstrap case)
+        if lib.sha256_bytes(r.stdout) != lib.sha256_file(p):
+            errors.append(
+                f"immutable template modified: {rel} (differs from the last commit "
+                "on this branch) -> repository maintainer / artifacts setup, or "
+                "commit the change through the proper channel"
+            )
     return errors
 
 
@@ -217,7 +227,7 @@ def run_checks(root, target_file=None):
     errors += check_agents_md(root)
     errors += check_constitution(root)
     errors += check_specs(root)
-    errors += check_immutable_templates(root)
+    errors += check_immutable_templates(root)  # allow_diff_for wired in T-002
     errors += check_state_todo_decisions(root, slug, target_file)
     return errors
 
